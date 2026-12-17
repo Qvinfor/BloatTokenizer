@@ -12,13 +12,15 @@ Three byte-level tokenizers share one C++17 engine. The Python package includes 
 
 [Shared special-token IDs and compression checks](benchmarks/special-tokens.md)
 
-## Install from this checkout
-
-Use Python 3.10 or later with a C++17 compiler. Run from the repository root.
+## Install from PyPI
 
 ```sh
-python -m pip install ./engine
+pip install bloat-tokenizer
 ```
+
+[BloatTokenizer on PyPI](https://pypi.org/project/bloat-tokenizer/) requires Python 3.10 or later. Version 0.4.0 includes a prebuilt wheel for 64-bit Windows on CPython 3.14. Other platforms and Python versions need a C++17 compiler to build from source.
+
+## Quick start
 
 ```python
 from bloat_tokenizer import BloatTokenizer
@@ -31,7 +33,12 @@ assert tok.decode(ids, skip_special_tokens=False) == text
 
 Encoding appends EOS by default and decoding skips special tokens. The example preserves literal special markers. The existing `from curriculum_tokenizer import CurriculumTokenizer` import also works.
 
+## Install and test from a checkout
+
+From the repository root, run these commands with a C++17 compiler available.
+
 ```sh
+python -m pip install ./engine
 bloat-tokenizer count --size 100k --input README.md
 python -m unittest discover -s tests -v
 ```
