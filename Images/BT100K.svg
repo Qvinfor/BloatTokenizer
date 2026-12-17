@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1664" height="936" viewBox="0 0 1664 936">
+<rect width="1664" height="936" fill="#fce2d4"/>
+<text x="1580" y="89" fill="#50558b" font-size="20" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="end">TOKENIZER BENCHMARK</text>
+<text x="81" y="203" fill="#090c46" font-size="78" font-weight="700" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">26.66% fewer tokens with 100K</text>
+<text x="84" y="263" fill="#50558b" font-size="18" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="start">VS CL100K_BASE   ·   50% ENGLISH   ·   10% MATH   ·   40% CODE   ·   3,412 EXCERPTS</text>
+<text x="84" y="333" fill="#50558b" font-size="17" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="start">TOKENIZER</text>
+<text x="431" y="333" fill="#50558b" font-size="17" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="start">TOKENS  ·  FEWER IS BETTER</text>
+<text x="1040" y="333" fill="#50558b" font-size="17" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="start">VS CL100K</text>
+<text x="1233" y="333" fill="#50558b" font-size="14" font-weight="400" font-family="Consolas, monospace" letter-spacing="1.5" text-anchor="start">ENCODE  ·  MB/S  ·  HIGHER IS BETTER</text>
+<rect x="84" y="353" width="1496" height="1" rx="2" fill="#50558b"/>
+<rect x="84" y="399" width="19" height="19" rx="2" fill="#29116c"/>
+<text x="122" y="418" fill="#090c46" font-size="24" font-weight="700" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">BloatTokenizer100K</text>
+<rect x="432" y="393" width="420" height="30" rx="2" fill="#f4dbce"/>
+<rect x="432" y="393" width="308.01918" height="30" rx="2" fill="#29116c"/>
+<text x="870" y="418" fill="#090c46" font-size="22" font-weight="700" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">733,379</text>
+<text x="1042" y="418" fill="#090c46" font-size="22" font-weight="700" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">−26.66%</text>
+<rect x="1233" y="393" width="245" height="30" rx="2" fill="#f4dbce"/>
+<rect x="1233" y="393" width="192.488180833528" height="30" rx="2" fill="#29116c"/>
+<text x="1497" y="418" fill="#090c46" font-size="22" font-weight="700" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">10.72</text>
+<rect x="84" y="483" width="19" height="19" rx="2" fill="#50558b"/>
+<rect x="86" y="485" width="15" height="15" rx="2" fill="#fce2d4"/>
+<text x="122" y="502" fill="#50558b" font-size="24" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">BloatTokenizer42K</text>
+<rect x="432" y="477" width="420" height="30" rx="2" fill="#f4dbce"/>
+<rect x="432" y="477" width="353.0016" height="30" rx="2" fill="#a698ef"/>
+<text x="870" y="502" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">840,480</text>
+<text x="1042" y="502" fill="#090c46" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">−15.95%</text>
+<rect x="1233" y="477" width="245" height="30" rx="2" fill="#f4dbce"/>
+<rect x="1233" y="477" width="241.21125401060425" height="30" rx="2" fill="#a698ef"/>
+<text x="1497" y="502" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">13.43</text>
+<rect x="84" y="567" width="19" height="19" rx="2" fill="#50558b"/>
+<rect x="86" y="569" width="15" height="15" rx="2" fill="#fce2d4"/>
+<text x="122" y="586" fill="#50558b" font-size="24" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">BloatTokenizer32K</text>
+<rect x="432" y="561" width="420" height="30" rx="2" fill="#f4dbce"/>
+<rect x="432" y="561" width="418.91472" height="30" rx="2" fill="#a698ef"/>
+<text x="870" y="586" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">997,416</text>
+<text x="1042" y="586" fill="#090c46" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">−0.26%</text>
+<rect x="1233" y="561" width="245" height="30" rx="2" fill="#f4dbce"/>
+<rect x="1233" y="561" width="186.3850764250375" height="30" rx="2" fill="#a698ef"/>
+<text x="1497" y="586" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">10.38</text>
+<rect x="84" y="651" width="19" height="19" rx="2" fill="#50558b"/>
+<rect x="86" y="653" width="15" height="15" rx="2" fill="#fce2d4"/>
+<text x="122" y="670" fill="#50558b" font-size="24" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">o200k_base</text>
+<rect x="432" y="645" width="420" height="30" rx="2" fill="#f4dbce"/>
+<rect x="432" y="645" width="419.32086" height="30" rx="2" fill="#a698ef"/>
+<text x="870" y="670" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">998,383</text>
+<text x="1042" y="670" fill="#090c46" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">−0.16%</text>
+<rect x="1233" y="645" width="245" height="30" rx="2" fill="#f4dbce"/>
+<rect x="1233" y="645" width="245" height="30" rx="2" fill="#a698ef"/>
+<text x="1497" y="670" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">13.64</text>
+<rect x="84" y="735" width="19" height="19" rx="2" fill="#50558b"/>
+<rect x="86" y="737" width="15" height="15" rx="2" fill="#fce2d4"/>
+<text x="122" y="754" fill="#50558b" font-size="24" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">cl100k_base</text>
+<rect x="432" y="729" width="420" height="30" rx="2" fill="#f4dbce"/>
+<rect x="432" y="729" width="420" height="30" rx="2" fill="#a698ef"/>
+<text x="870" y="754" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">1,000,000</text>
+<text x="1042" y="754" fill="#090c46" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">—</text>
+<rect x="1233" y="729" width="245" height="30" rx="2" fill="#f4dbce"/>
+<rect x="1233" y="729" width="173.862434741636" height="30" rx="2" fill="#a698ef"/>
+<text x="1497" y="754" fill="#50558b" font-size="22" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">9.68</text>
+<rect x="84" y="804" width="1496" height="1" rx="2" fill="#50558b"/>
+<text x="84" y="849" fill="#50558b" font-size="20" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">Median of five warm, single-thread passes on the same UTF-8 records. Speed depends on hardware. No end tokens were added.</text>
+<text x="84" y="885" fill="#50558b" font-size="19" font-weight="400" font-family="Segoe UI, Arial, sans-serif" letter-spacing="0" text-anchor="start">Reproduce with python benchmark.py   ·   Token counts measure sequence length. Model quality was not evaluated.</text>
+</svg>

@@ -4,7 +4,6 @@ Python wrapper around the C++ tokenizer with Hugging Face PreTrainedTokenizer co
 
 import json
 import os
-import shutil
 from pathlib import Path
 from typing import List, Union, Optional, Dict, Any
 
@@ -35,41 +34,36 @@ class CurriculumTokenizer:
 
         vocab_path = os.path.abspath(vocab_file)
         merges_path = os.path.abspath(merges_file)
-        self._vocab_path = vocab_path
-        self._merges_path = merges_path
-        self._config = dict(kwargs)
 
         if not os.path.exists(vocab_path):
             raise FileNotFoundError(f"Vocab file not found: {vocab_path}")
         if not os.path.exists(merges_path):
             raise FileNotFoundError(f"Merges file not found: {merges_path}")
 
+        self._files = (Path(vocab_path), Path(merges_path))
         ok = self._tok.load(vocab_path, merges_path)
         if not ok:
             raise RuntimeError("Failed to load tokenizer. Check vocab.json and merges.txt format.")
 
-        native_vocab_size = self._tok.vocab_size()
-        config_vocab_size = kwargs.get("vocab_size")
-        self.special_tokens = list(kwargs.get("special_tokens", ["<|endoftext|>"]))
-        if len(set(self.special_tokens)) != len(self.special_tokens):
-            raise ValueError("Duplicate special-token names")
-        declared_ids = kwargs.get("special_token_ids", kwargs.get("reserved_token_ids", {}))
-        if set(declared_ids) - set(self.special_tokens):
-            raise ValueError("Configured control IDs contain an undeclared special token")
-        self._special_token_ids = {
-            token: declared_ids.get(token, self._tok.token_to_id(token))
-            for token in self.special_tokens
-        }
-        self._special_aliases = {}
-        for token, token_id in kwargs.get("compatibility_reserved_ids", {}).items():
-            if token_id in self._special_aliases:
-                raise ValueError("Duplicate decode-only alias ID")
-            self._special_aliases[token_id] = token
-        inferred_size = max([native_vocab_size, *[i + 1 for i in self._special_token_ids.values()], *[i + 1 for i in self._special_aliases]])
-        expected_size = int(config_vocab_size) if config_vocab_size is not None else inferred_size
-        self._tok.configure_special_tokens(self._special_token_ids, self._special_aliases, expected_size)
+        # Load config
         self.vocab_size = self._tok.vocab_size()
-        self._skip_special_ids = set(self._special_token_ids.values()) | set(self._special_aliases)
+        self.tokenizer_name = kwargs.get("tokenizer_name", "bloat-tokenizer")
+        self.special_tokens = kwargs.get("special_tokens", ["<|endoftext|>"])
+        self._tok.set_special_tokens(self.special_tokens)
+        self._segmentation = kwargs.get("segmentation", "bpe")
+        if self._segmentation not in ("bpe", "min_tokens_v1"):
+            raise ValueError("segmentation must be 'bpe' or 'min_tokens_v1'")
+        if self._segmentation != "bpe":
+            self._tok.set_segmentation(self._segmentation)
+        self._pre_tokenizer = kwargs.get("pre_tokenizer", "whitespace_prefix_v1")
+        if self._pre_tokenizer != "whitespace_prefix_v1":
+            self._tok.set_pre_tokenizer(self._pre_tokenizer)
+        self._special_token_ids = {}
+        for token in self.special_tokens:
+            token_id = self._tok.token_to_id(token)
+            if token_id >= 0:
+                self._special_token_ids[token] = token_id
+        self._special_id_set = frozenset(self._special_token_ids.values())
 
         # Build vocab mapping for Python access
         self._vocab = {}
@@ -77,17 +71,28 @@ class CurriculumTokenizer:
         for i in range(self.vocab_size):
             token = self._tok.id_to_token(i)
             if token:
-                if i not in self._special_aliases:
-                    self._vocab[token] = i
+                self._vocab[token] = i
                 self._id_to_token[i] = token
 
         # Special token IDs
         self.eos_token = kwargs.get("eos_token", "<|endoftext|>")
-        eos_id = self._tok.token_to_id(self.eos_token) if self.eos_token is not None else -1
+        eos_id = self._tok.token_to_id(self.eos_token)
         self.eos_token_id = eos_id if eos_id >= 0 else None
         self.pad_token = kwargs.get("pad_token", "<|endoftext|>")
-        pad_id = self._tok.token_to_id(self.pad_token) if self.pad_token is not None else -1
+        pad_id = self._tok.token_to_id(self.pad_token)
         self.pad_token_id = pad_id if pad_id >= 0 else None
+
+    @classmethod
+    def load(cls, size: str):
+        """Load a bundled release by size, without a network request."""
+        size = size.lower()
+        if size not in ("32k", "42k", "100k"):
+            raise ValueError("Choose 32k, 42k or 100k")
+        package = Path(__file__).resolve().parent
+        base = package / "artifacts"
+        if not base.is_dir():
+            base = package.parents[2] / "artifacts"
+        return cls.from_pretrained(base / size)
 
     @classmethod
     def from_pretrained(cls, model_dir: str, **kwargs):
@@ -104,6 +109,11 @@ class CurriculumTokenizer:
             kwargs = {**config, **kwargs}
 
         return cls(str(vocab_file), str(merges_file), **kwargs)
+
+    @property
+    def segmentation(self) -> str:
+        """The encoding strategy selected when the tokenizer was loaded."""
+        return self._segmentation
 
     def encode(
         self,
@@ -122,7 +132,7 @@ class CurriculumTokenizer:
             List of token IDs, or dict with "input_ids" key (HF style)
         """
         if isinstance(text, list):
-            return self.encode_batch(text, add_special_tokens=add_special_tokens, **kwargs)
+            return self.encode_batch(text, add_special_tokens=add_special_tokens)
 
         ids = self._tok.encode(text)
 
@@ -135,29 +145,16 @@ class CurriculumTokenizer:
         self,
         texts: List[str],
         add_special_tokens: bool = True,
-        num_threads: int = 0,
         **kwargs
     ) -> Dict[str, List[List[int]]]:
-        """Encode in input order; 0 selects up to four native workers for large batches."""
-        results = self._tok.encode_batch(texts, num_threads=num_threads)
+        """Batch encode multiple texts."""
+        results = self._tok.encode_batch(texts)
 
         if add_special_tokens and self.eos_token_id is not None:
             for ids in results:
                 ids.append(self.eos_token_id)
 
         return {"input_ids": results}
-
-    def set_cache_capacity(self, capacity: int) -> None:
-        """Bound cached exact pieces; zero disables caching."""
-        self._tok.set_cache_capacity(capacity)
-
-    def clear_cache(self) -> None:
-        """Clear cached encodings and reset hit/miss counters."""
-        self._tok.clear_cache()
-
-    def cache_info(self) -> Dict[str, int]:
-        """Return piece-cache statistics; payload bytes exclude container overhead."""
-        return self._tok.cache_info()
 
     def decode(
         self,
@@ -182,8 +179,8 @@ class CurriculumTokenizer:
 
     def decode_single(self, ids: List[int], skip_special_tokens: bool) -> str:
         """Decode a single sequence."""
-        if skip_special_tokens and self._skip_special_ids:
-            ids = [id for id in ids if id not in self._skip_special_ids]
+        if skip_special_tokens and self._special_id_set:
+            ids = [id for id in ids if id not in self._special_id_set]
 
         return self._tok.decode(ids)
 
@@ -216,20 +213,24 @@ class CurriculumTokenizer:
         """Save tokenizer files to a directory."""
         os.makedirs(save_dir, exist_ok=True)
 
-        config = {**self._config,
+        config = {
+            "tokenizer_name": self.tokenizer_name,
             "vocab_size": self.vocab_size,
             "special_tokens": self.special_tokens,
-            "special_token_ids": self._special_token_ids,
+            "segmentation": self.segmentation,
+            "pre_tokenizer": self._pre_tokenizer,
             "eos_token": self.eos_token,
             "pad_token": self.pad_token,
         }
 
-        with open(os.path.join(save_dir, "tokenizer_config.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(save_dir, "tokenizer_config.json"), "w") as f:
             json.dump(config, f, indent=2)
-        for source, name in [(self._vocab_path, "vocab.json"), (self._merges_path, "merges.txt")]:
-            destination = os.path.abspath(os.path.join(save_dir, name))
-            if source != destination:
-                shutil.copyfile(source, destination)
+
+        from shutil import copyfile
+        for src in self._files:
+            dest = Path(save_dir) / src.name
+            if src.resolve() != dest.resolve():
+                copyfile(src, dest)
 
     def __len__(self):
         return self.vocab_size
