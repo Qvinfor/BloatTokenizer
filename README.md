@@ -27,7 +27,26 @@ Three byte-level tokenizers share one C++17 engine. The Python package includes 
 pip install bloat-tokenizer
 ```
 
-[BloatTokenizer on PyPI](https://pypi.org/project/bloat-tokenizer/) requires Python 3.10 or later. pip selects a compatible [prebuilt wheel](https://pypi.org/project/bloat-tokenizer/0.4.0/#files) when available. Source builds require a C++17 compiler.
+## Supported platforms and Python versions
+
+[BloatTokenizer 0.4.0 on PyPI](https://pypi.org/project/bloat-tokenizer/0.4.0/#files) includes **72 prebuilt wheels**. Each wheel bundles the 32K, 42K and 100K tokenizers. On a matching system, pip installs the package without a C++ compiler.
+
+Every platform below supports **CPython 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15**, plus **free-threaded CPython 3.14t and 3.15t**.
+
+| Platform | Architecture | Wheel compatibility |
+|---|---|---|
+| Windows | x86 (32-bit), x64, ARM64 | Match the architecture of your Python installation |
+| Linux (glibc) | x86-64 | glibc 2.27 or later |
+| Linux (glibc) | ARM64 (aarch64) | glibc 2.26 or later |
+| Linux (musl, including Alpine) | x86-64, ARM64 (aarch64) | musl 1.2 or later |
+| macOS | Apple silicon (ARM64) | macOS 11 or later |
+| macOS | Intel (x86-64) | macOS 10.9+ for Python 3.10–3.11, 10.13+ for 3.12–3.13, 10.15+ for 3.14–3.15 |
+
+These minimums come from the wheel tags. Your Python distribution may require a newer operating system. To require a prebuilt wheel and prevent pip from attempting a source build, run the following command.
+
+```sh
+python -m pip install --only-binary=:all: bloat-tokenizer
+```
 
 ## Quick start
 
