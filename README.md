@@ -1,3 +1,12 @@
+---
+license: apache-2.0
+tags:
+  - tokenizer
+  - bpe
+  - multilingual
+  - code
+---
+
 # BloatTokenizer
 
 Three byte-level tokenizers share one C++17 engine. The Python package includes the vocabularies and merge rules for offline use.
@@ -18,7 +27,7 @@ Three byte-level tokenizers share one C++17 engine. The Python package includes 
 pip install bloat-tokenizer
 ```
 
-[BloatTokenizer on PyPI](https://pypi.org/project/bloat-tokenizer/) requires Python 3.10 or later. Version 0.4.0 includes a prebuilt wheel for 64-bit Windows on CPython 3.14. Other platforms and Python versions need a C++17 compiler to build from source.
+[BloatTokenizer on PyPI](https://pypi.org/project/bloat-tokenizer/) requires Python 3.10 or later. pip selects a compatible [prebuilt wheel](https://pypi.org/project/bloat-tokenizer/0.4.0/#files) when available. Source builds require a C++17 compiler.
 
 ## Quick start
 
@@ -32,6 +41,18 @@ assert tok.decode(ids, skip_special_tokens=False) == text
 ```
 
 Encoding appends EOS by default and decoding skips special tokens. The example preserves literal special markers. The existing `from curriculum_tokenizer import CurriculumTokenizer` import also works.
+
+## Load from a Hugging Face checkout
+
+Clone this repository or download a snapshot with the Hugging Face Hub client. From the repository root, use the native loader to preserve the exact token IDs and phrase segmentation.
+
+```python
+from bloat_tokenizer import BloatTokenizer
+
+tok = BloatTokenizer.from_pretrained("artifacts/42k")
+```
+
+The other folders are `artifacts/32k` and `artifacts/100k`. These files use BloatTokenizer's native format and require the package above. Transformers AutoTokenizer cannot read them directly.
 
 ## Install and test from a checkout
 
