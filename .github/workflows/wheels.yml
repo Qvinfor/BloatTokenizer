@@ -1,0 +1,82 @@
+name: Build and publish wheels
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/wheels.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: manylinux_x86_64, arch: x86_64}
+          - {os: ubuntu-24.04-arm, target: manylinux_aarch64, arch: aarch64}
+          - {os: ubuntu-24.04, target: musllinux_x86_64, arch: x86_64}
+          - {os: ubuntu-24.04-arm, target: musllinux_aarch64, arch: aarch64}
+          - {os: macos-15-intel, target: macosx_x86_64, arch: x86_64}
+          - {os: macos-15, target: macosx_arm64, arch: arm64}
+          - {os: windows-2025, target: win_amd64, arch: AMD64}
+          - {os: windows-2025, target: win32, arch: x86}
+          - {os: windows-11-arm, target: win_arm64, arch: ARM64}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cibuildwheel==4.4.0
+      - run: python -m cibuildwheel engine --output-dir wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_BUILD: "cp3*-${{ matrix.target }}"
+          CIBW_TEST_COMMAND: 'python -m unittest discover -s "{project}/tests" -v'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.target }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    needs: wheel
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check coverage and omit existing PyPI files
+        shell: python
+        run: |
+          import json, pathlib, urllib.request
+          wheels = list(pathlib.Path("dist").glob("*.whl"))
+          if len(wheels) != 72:
+              raise SystemExit(f"Expected 72 wheels, found {len(wheels)}")
+          url = "https://pypi.org/pypi/bloat-tokenizer/0.4.0/json"
+          with urllib.request.urlopen(url, timeout=30) as response:
+              existing = {f["filename"] for f in json.load(response)["urls"]}
+          for path in wheels:
+              if not path.name.startswith("bloat_tokenizer-0.4.0-"):
+                  raise SystemExit(f"Unexpected wheel {path.name}")
+              if path.name in existing:
+                  path.unlink()
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: hashFiles('dist/*.whl') != ''
+        with:
+          skip-existing: true
+
