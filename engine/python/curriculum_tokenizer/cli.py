@@ -249,7 +249,8 @@ def count_command(args: argparse.Namespace) -> int:
     files, skipped = _input_files(input_path, args.recursive)
     if not files:
         raise ValueError(f"No supported input files found in {input_path}")
-    tokenizer = CurriculumTokenizer.from_pretrained(str(args.artifacts.resolve()))
+    tokenizer = (CurriculumTokenizer.load(args.size) if args.size else
+                 CurriculumTokenizer.from_pretrained(args.artifacts))
     counted: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
     for path in files:
@@ -269,7 +270,7 @@ def count_command(args: argparse.Namespace) -> int:
     if not counted:
         raise RuntimeError("No files could be counted successfully")
     report = {
-        "tokenizer": "bloat-tokenizer",
+        "tokenizer": tokenizer.tokenizer_name,
         "vocab_size": tokenizer.vocab_size,
         "input": str(input_path),
         "field": args.field,
@@ -289,10 +290,12 @@ def count_command(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bloat-tokenizer", description="Use Bloat Tokenizer artifacts from other projects.")
-    parser.add_argument("--version", action="version", version="bloat-tokenizer 0.3.0")
+    parser.add_argument("--version", action="version", version="bloat-tokenizer 0.4.0")
     commands = parser.add_subparsers(dest="command", required=True)
     count = commands.add_parser("count", help="Count tokens in a file or directory")
-    count.add_argument("--artifacts", type=Path, required=True, help="Directory containing vocab.json and merges.txt")
+    model = count.add_mutually_exclusive_group(required=True)
+    model.add_argument("--size", choices=("32k", "42k", "100k"))
+    model.add_argument("--artifacts", type=Path, help="Directory containing vocab.json and merges.txt")
     count.add_argument("--input", type=Path, required=True, help="Input file or directory")
     count.add_argument("--format", choices=("auto", "text", "json", "jsonl", "csv", "tsv", "parquet"), default="auto")
     count.add_argument("--field", help="Text field/column for JSON, JSONL, CSV/TSV, or Parquet")

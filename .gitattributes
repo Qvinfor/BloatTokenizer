@@ -1,0 +1,4 @@
+# Release hashes cover exact bytes, including line endings.
+artifacts/** -text
+*.gz binary
+*.png binary

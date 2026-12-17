@@ -1,0 +1,9 @@
+.local-check/
+.vscode/
+BloatTokenizer32K/
+__pycache__/
+*.egg-info/
+*.pyd
+*.so
+build/
+dist/
